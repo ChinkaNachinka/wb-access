@@ -17,7 +17,7 @@ button{cursor:pointer;min-height:48px;border-radius:14px;border:0;touch-action:m
 h1,h2,p,ul{margin:0}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 6px max(20px,env(safe-area-inset-left))}
 .top .brand{margin-right:auto}
-.brand{font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:var(--violet)}
+.brand{background:none;padding:0;text-align:left;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;color:var(--violet)}
 .ghost{background:var(--tint);color:var(--violet);font-weight:600;padding:8px 18px}
 [data-contrast=high] :is(.ghost,.side,.examples button,.acts button,.cart button){border:2px solid var(--line)}
 .top .ghost{flex:none;padding-inline:12px;font-size:1rem}
