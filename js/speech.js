@@ -7,9 +7,15 @@
 // - Safari may never mark a result final, so a stable interim result is accepted.
 // - Chrome cuts long utterances, so text is spoken in short pieces.
 // - `onend` of an utterance can go missing, so every piece has a time limit.
+// - Network voices ("Google русский" in Chrome) start about a second later than built-in ones and
+//   can hang without a sound, so built-in voices go first and take over from a silent network voice.
 
 const UA = navigator.userAgent;
+const BUILT_IN = 6;
 export const isIOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+
+// iPhone browsers other than Safari and in-app browsers often have no working speech recognition.
+export const needsSafari = isIOS && (!/Version\/[\d.]+.*Safari\//.test(UA) || /(GSA|CriOS|FxiOS|EdgiOS|YaBrowser|YaApp|FBAN|FBAV|Instagram|VK)/.test(UA));
 
 export function splitText(text, limit = 170) {
   const out = [];
@@ -39,9 +45,9 @@ export class Speaker {
 
   loadVoices() {
     const ru = (this.synth?.getVoices() || []).filter((v) => /^ru([-_]|$)/i.test(v.lang));
-    // Neural and network voices first; the novelty voices of macOS last.
-    const score = (v) => (/(premium|enhanced|natural|neural|улучш|siri)/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 5 : 0)
-      + (/(milena|yuri|katya|irina|pavel)/i.test(v.name) ? 3 : 0) - (/(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak)/i.test(v.name) ? 5 : 0);
+    // Built-in voices first, the best-sounding of them on top; the novelty voices of macOS last.
+    const score = (v) => (/(premium|enhanced|natural|neural|улучш|siri)/i.test(v.name) ? 8 : 0) + (v.localService !== false ? BUILT_IN : 0)
+      + (/(milena|yuri|katya|irina|pavel|милена|юрий|катя|ирина|павел)/i.test(v.name) ? 3 : 0) - (/(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|эдди|фло|бабушка|дедушка|рид|рокко|сэнди|шелли)/i.test(v.name) ? 4 : 0);
     this.voices = ru.sort((a, b) => score(b) - score(a));
     this.voice = this.voices.find((v) => v.voiceURI === this.wanted) || this.voices[0] || null;
     this.onVoices?.(this.voices);
@@ -57,7 +63,14 @@ export class Speaker {
     this.speaking = true;
     let started = false;
     for (const part of splitText(text)) {
-      const ok = await this.piece(part, () => { if (!started) { started = true; onStart?.(); } });
+      const begin = () => { if (!started) { started = true; onStart?.(); } };
+      let ok = await this.piece(part, begin);
+      if (job !== this.job) return 'interrupted';
+      if (ok === 'silent') { // a network voice that hangs: continue with a built-in one
+        this.voice = this.voices.find((v) => v.localService !== false) || null;
+        this.synth.cancel();
+        ok = await this.piece(part, begin);
+      }
       if (job !== this.job) return 'interrupted';
       if (!ok && !started) break;
     }
@@ -67,6 +80,8 @@ export class Speaker {
 
   piece(text, onStart) {
     return new Promise((resolve) => {
+      const remote = this.voice?.localService === false;
+      let begun = false;
       const u = new SpeechSynthesisUtterance(text);
       this.utterance = u; // keep a reference: Safari drops events of collected utterances
       u.lang = 'ru-RU';
@@ -74,12 +89,12 @@ export class Speaker {
       u.rate = this.rate;
       let settled = false;
       const finish = (ok) => { if (settled) return; settled = true; clearTimeout(noStart); clearTimeout(limit); this.settle = null; resolve(ok); };
-      const noStart = setTimeout(() => { if (!this.synth.speaking) finish(false); }, 3000);
+      const noStart = setTimeout(() => { if (!this.synth.speaking) finish(false); else if (remote && !begun) finish('silent'); }, 3000);
       const limit = setTimeout(() => finish(true), 4000 + (text.length * 130) / this.rate);
       this.settle = () => finish(false);
-      u.onstart = onStart;
+      u.onstart = () => { begun = true; onStart(); };
       u.onend = () => finish(true);
-      u.onerror = () => finish(false);
+      u.onerror = () => finish(remote && !begun ? 'silent' : false);
       this.synth.speak(u);
       if (this.synth.paused) this.synth.resume();
     });

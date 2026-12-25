@@ -2,7 +2,7 @@ import { catalog, FEATURES, READ_ON, linkTo, photoOf } from './catalog.js';
 import { Dialog, conditionList, sizeRange, sizeText, HELP, WELCOME } from './dialog.js';
 import { STATIONS, PICKUP_MAP } from './pickup.js';
 import { isUnfinished } from './nlu.js';
-import { Speaker, Cues, BrowserListener } from './speech.js';
+import { Speaker, Cues, BrowserListener, needsSafari } from './speech.js';
 import { art } from './art.js';
 
 const $ = (id) => document.getElementById(id);
@@ -15,12 +15,15 @@ const ERRORS = {
   'not-allowed': 'Нет доступа к микрофону. Разрешите микрофон для этого сайта в настройках браузера и нажмите на кнопку ещё раз.',
   'service-not-allowed': 'Распознавание речи выключено. На айфоне включите диктовку: Настройки, Основные, Клавиатура, Диктовка. Потом нажмите на микрофон ещё раз.',
   'audio-capture': 'Микрофон не найден или занят другой программой. Проверьте его и нажмите на кнопку ещё раз.',
-  network: 'Нет связи с сервисом распознавания. Проверьте интернет и нажмите на микрофон ещё раз.',
+  network: 'Нет связи с сервисом распознавания. Проверьте интернет и нажмите на микрофон ещё раз. Если интернет работает, откройте страницу в Хроме или Сафари.',
   'language-not-supported': 'Этот браузер не распознаёт русскую речь. Откройте страницу в Сафари или Хроме, или введите запрос текстом.',
   unsupported: 'Этот браузер не распознаёт речь. Откройте страницу в Сафари или Хроме, или введите запрос текстом.',
   'no-start': 'Микрофон не включился. Нажмите на кнопку ещё раз.',
   unknown: 'Не получилось распознать речь. Нажмите на микрофон и повторите.',
 };
+if (needsSafari) {
+  ERRORS['service-not-allowed'] = ERRORS.unsupported = ERRORS['no-start'] = 'В этом приложении голосовой ввод не работает. Скопируйте адрес страницы и откройте его в Сафари. Или введите запрос текстом.';
+}
 const QUIET = ['no-speech', 'silent-engine'];
 const STATUS = { idle: 'Нажмите на микрофон и говорите', listening: 'Слушаю', thinking: 'Ищу', speaking: 'Говорю. Нажмите, чтобы ответить' };
 
