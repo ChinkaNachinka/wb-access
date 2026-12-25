@@ -341,6 +341,18 @@ $('form').addEventListener('submit', (e) => {
   run(text);
 });
 $('results').addEventListener('click', (e) => { const b = e.target.closest('[data-cmd]'); if (b) run(b.dataset.cmd); });
+// The name at the top left: back to the first screen. The cart and the pickup point stay.
+$('goHome').addEventListener('click', () => {
+  cues.unlock();
+  interrupt();
+  dialog.clear();
+  dialog.last = 'Главный экран. Что найти?';
+  $('query').value = '';
+  $('talk').hidden = true;
+  render(dialog.view);
+  window.scrollTo(0, 0);
+  speak(dialog.last);
+});
 $('openCart').addEventListener('click', () => run('что в корзине'));
 $('openSettings').addEventListener('click', () => { interrupt(); $('settings').showModal(); });
 $('settings').addEventListener('click', (e) => { if (e.target === $('settings')) $('settings').close(); });
