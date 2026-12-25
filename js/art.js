@@ -1,0 +1,44 @@
+// Product pictures, drawn as inline SVG so the demo carries no third-party photos.
+let uid = 0;
+const wrap = (body, defs = '') => `<svg viewBox="0 0 240 240" aria-hidden="true" focusable="false"><defs>${defs}</defs><ellipse cx="120" cy="224" rx="74" ry="7" fill="#2b1140" opacity=".1"/>${body}</svg>`;
+const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+
+function coat({ a, b, line, bottom, hood, fur, quilt, belt, pockets, gloss, collar, kangaroo }) {
+  const id = `g${++uid}`, clip = `c${uid}`;
+  const body = `M84 62 Q120 74 156 62 L170 ${bottom} Q120 ${bottom + 8} 70 ${bottom}Z`;
+  const sleeveL = `M86 62 Q60 68 52 104 L38 ${168} Q46 178 60 174 L82 112Z`;
+  const sleeveR = `M154 62 Q180 68 188 104 L202 168 Q194 178 180 174 L158 112Z`;
+  let q = '';
+  if (quilt === 'h') for (let y = 84; y < bottom; y += 20) q += `<path d="M40 ${y} Q120 ${y + 9} 200 ${y}"/>`;
+  if (quilt === 'thin') for (let y = 78; y < bottom; y += 11) q += `<path d="M40 ${y} Q120 ${y + 7} 200 ${y}"/>`;
+  if (quilt === 'd') for (let x = -120; x < 260; x += 24) q += `<path d="M${x} 50 l170 170M${x + 170} 50 l-170 170"/>`;
+  return wrap(`${hood ? `<path d="M84 66 Q78 24 120 20 Q162 24 156 66 Q120 86 84 66Z" fill="url(#${id})"/><path d="M96 62 Q94 36 120 34 Q146 36 144 62 Q120 76 96 62Z" fill="#000" opacity=".38"/>` : ''}
+    ${fur ? `<path d="M96 64 Q90 32 120 29 Q150 32 144 64" fill="none" stroke="#b9a58f" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 7"/><path d="M96 64 Q90 32 120 29 Q150 32 144 64" fill="none" stroke="#d6c6b2" stroke-width="6" stroke-linecap="round"/>` : ''}
+    <g fill="url(#${id})"><path d="${sleeveL}"/><path d="${sleeveR}"/><path d="${body}"/></g>
+    <g clip-path="url(#${clip})" fill="none" stroke="${line}" stroke-width="2" opacity=".75">${q}</g>
+    ${collar ? `<path d="M94 66 L97 44 Q120 52 143 44 L146 66 Q120 78 94 66Z" fill="url(#${id})" stroke="${line}" stroke-width="2"/>` : ''}
+    <path d="M86 112 L78 ${bottom - 6}M154 112 L162 ${bottom - 6}" stroke="#000" opacity=".25" stroke-width="2"/>
+    ${kangaroo ? `<path d="M92 ${bottom - 14} L98 ${bottom - 48} H142 L148 ${bottom - 14}Z" fill="#fff" opacity=".18" stroke="${line}" stroke-width="2"/><path d="M110 70 v28M130 70 v24" stroke="#f3f0f5" stroke-width="3" stroke-linecap="round"/>`
+    : `<path d="M120 70 V${bottom + 3}" stroke="${line}" stroke-width="3"/>`}
+    ${belt ? `<path d="M78 132 Q120 140 162 132" stroke="${line}" stroke-width="3" fill="none"/>` : ''}
+    ${pockets === 'zip' ? `<path d="M92 ${bottom - 24} l9 -26M148 ${bottom - 24} l-9 -26" stroke="#c9c4d0" stroke-width="3" stroke-linecap="round"/>` : ''}
+    ${pockets === 'patch' ? [[84, 148], [128, 148], [90, 90], [128, 90]].map(([x, y], i) => `<path d="M${x} ${y} h${i < 2 ? 28 : 22} v${i < 2 ? 32 : 24} h-${i < 2 ? 28 : 22}z M${x} ${y + 9} h${i < 2 ? 28 : 22}" fill="none" stroke="${line}" stroke-width="2.5"/>`).join('') : ''}
+    ${gloss ? `<path d="M98 82 L94 ${bottom - 30}" stroke="#fff" stroke-width="7" opacity=".16" stroke-linecap="round"/>` : ''}`,
+  `${grad(id, a, b)}<clipPath id="${clip}"><path d="${body}"/><path d="${sleeveL}"/><path d="${sleeveR}"/></clipPath>`);
+}
+
+const ART = {
+  jacketLong: () => coat({ a: '#3a3840', b: '#141318', line: '#55525e', bottom: 212, hood: 1, quilt: 'h', pockets: 'zip' }),
+  jacketLight: () => coat({ a: '#4a4856', b: '#15141c', line: '#6d6a7c', bottom: 172, collar: 1, quilt: 'thin', pockets: 'zip', gloss: 1 }),
+  jacketQuilted: () => coat({ a: '#45474f', b: '#1f2026', line: '#686b76', bottom: 178, hood: 1, quilt: 'd', pockets: 'zip' }),
+  parka: () => coat({ a: '#2d4377', b: '#131d3d', line: '#5a72a8', bottom: 212, hood: 1, fur: 1, belt: 1, pockets: 'patch' }),
+  hoodie: () => coat({ a: '#c4c3ca', b: '#8f8e99', line: '#75747f', bottom: 176, hood: 1, kangaroo: 1 }),
+  overEar: () => { const i = `g${++uid}`; return wrap(`<path d="M58 140 V118 a62 66 0 0 1 124 0 V140" fill="none" stroke="#17161c" stroke-width="15"/><path d="M76 74 Q120 38 164 74" fill="none" stroke="#5a5765" stroke-width="8" stroke-linecap="round"/><rect x="38" y="120" width="42" height="78" rx="21" fill="url(#${i})"/><rect x="160" y="120" width="42" height="78" rx="21" fill="url(#${i})"/><rect x="72" y="126" width="18" height="66" rx="9" fill="#5a5765"/><rect x="150" y="126" width="18" height="66" rx="9" fill="#5a5765"/><g fill="#a29eb0"><circle cx="190" cy="144" r="4"/><circle cx="190" cy="159" r="4"/><circle cx="190" cy="174" r="4"/></g>`, grad(i, '#45434d', '#121116')); },
+  earbuds: () => { const i = `g${++uid}`; const bud = (x, f) => `<g transform="translate(${x} 34) scale(${f} 1)"><ellipse cx="22" cy="24" rx="24" ry="21" fill="url(#${i})" stroke="#cdc8d6" stroke-width="2"/><rect x="22" y="30" width="16" height="52" rx="8" fill="url(#${i})" stroke="#cdc8d6" stroke-width="2"/><ellipse cx="0" cy="22" rx="10" ry="13" fill="#dcd7e4"/></g>`; return wrap(`${bud(56, 1)}${bud(184, -1)}<rect x="62" y="132" width="116" height="80" rx="32" fill="url(#${i})" stroke="#cdc8d6" stroke-width="2"/><path d="M62 164 H178" stroke="#cdc8d6" stroke-width="2"/><circle cx="120" cy="182" r="4" fill="#cb11ab"/>`, grad(i, '#ffffff', '#e4e0ea')); },
+  wired: () => wrap(`<g fill="none" stroke="#2b2932" stroke-width="5" stroke-linecap="round"><path d="M82 84 C84 130 120 118 120 152"/><path d="M158 84 C156 130 120 118 120 152"/><path d="M120 152 C120 196 74 176 74 196 S130 214 168 200"/></g><rect x="149" y="98" width="12" height="32" rx="6" fill="#45434d"/><g fill="#b7b3c2"><circle cx="155" cy="105" r="2.6"/><circle cx="155" cy="114" r="2.6"/><circle cx="155" cy="123" r="2.6"/></g>${[[82, 1], [158, -1]].map(([x, f]) => `<g transform="translate(${x} 62) scale(${f} 1)"><circle r="23" fill="#17161c"/><circle r="13" fill="#45434d"/><path d="M-18 -13 q-18 13 0 26z" fill="#77738a"/></g>`).join('')}<rect x="164" y="194" width="24" height="11" rx="3" fill="#8d8a99"/>`),
+  backpackCity: () => { const i = `g${++uid}`; return wrap(`<path d="M96 42 Q96 18 120 18 T144 42" fill="none" stroke="#17161c" stroke-width="8"/><rect x="60" y="36" width="120" height="178" rx="30" fill="url(#${i})"/><rect x="48" y="138" width="16" height="58" rx="7" fill="#3a3842"/><rect x="176" y="138" width="16" height="58" rx="7" fill="#3a3842"/><path d="M72 86 Q120 66 168 86" fill="none" stroke="#7d798a" stroke-width="3"/><rect x="76" y="122" width="88" height="74" rx="14" fill="#fff" opacity=".07"/><path d="M80 136 H160" stroke="#7d798a" stroke-width="3"/><path d="M154 136 v18" stroke="#cb11ab" stroke-width="6" stroke-linecap="round"/><path d="M164 84 v18" stroke="#cb11ab" stroke-width="6" stroke-linecap="round"/>`, grad(i, '#46444f', '#15141a')); },
+  backpackTravel: () => { const i = `g${++uid}`; return wrap(`<rect x="66" y="52" width="108" height="162" rx="24" fill="url(#${i})"/><path d="M62 72 Q62 22 120 20 Q178 22 178 72 L172 92 H68Z" fill="#6c7a4c" stroke="#3d4829" stroke-width="2"/><rect x="50" y="122" width="20" height="74" rx="9" fill="#4d5a35"/><rect x="170" y="122" width="20" height="74" rx="9" fill="#4d5a35"/><g stroke="#262e18" stroke-width="7"><path d="M94 78 V138M146 78 V138"/></g><g fill="#cfcabb"><rect x="87" y="104" width="14" height="11" rx="2"/><rect x="139" y="104" width="14" height="11" rx="2"/></g><path d="M68 168 H172" stroke="#262e18" stroke-width="3"/><path d="M50 150 H70M170 150 H190" stroke="#262e18" stroke-width="4"/>`, grad(i, '#62703f', '#3a4525')); },
+  kettle: () => { const i = `g${++uid}`; return wrap(`<path d="M164 78 Q212 74 206 128 Q202 168 170 176" fill="none" stroke="#d6d1de" stroke-width="16" stroke-linecap="round"/><path d="M78 62 H158 Q164 62 166 72 L178 192 Q178 202 168 202 H68 Q58 202 58 192 L70 72 Q72 62 78 62Z" fill="url(#${i})" stroke="#cdc8d6" stroke-width="2"/><path d="M71 76 L46 68 L64 116Z" fill="#ece8f1" stroke="#cdc8d6" stroke-width="2"/><path d="M86 62 Q118 38 150 62Z" fill="#dcd7e4"/><rect x="110" y="40" width="16" height="9" rx="4" fill="#a29eb0"/><rect x="54" y="204" width="128" height="14" rx="7" fill="#77738a"/><rect x="174" y="72" width="20" height="10" rx="5" fill="#cb11ab"/>`, grad(i, '#ffffff', '#ddd8e6')); },
+  vacuum: () => { const i = `g${++uid}`; return wrap(`<path d="M146 84 L92 196" stroke="#a29eb0" stroke-width="10" stroke-linecap="round"/><path d="M58 194 H118 L126 214 H48Z" fill="url(#${i})"/><path d="M50 212 H124" stroke="#cb11ab" stroke-width="5"/><g transform="rotate(26 156 62)"><rect x="136" y="30" width="38" height="74" rx="15" fill="url(#${i})"/><rect x="140" y="78" width="30" height="34" rx="9" fill="#e9d3ea" stroke="#a29eb0" stroke-width="2"/><path d="M172 40 q34 8 16 46" fill="none" stroke="#5a5765" stroke-width="11" stroke-linecap="round"/><circle cx="155" cy="46" r="7" fill="#cb11ab"/></g>`, grad(i, '#a5a2af', '#5f5c69')); },
+};
+export const art = (name) => ART[name]();

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WB Access — голосовой помощник для покупок</title>
+<meta name="claude:search" content="Прототип голосового помощника для покупок на русском языке. Пользователь ищет товары голосом, слушает описания, сравнивает варианты и отзывы, собирает корзину и выбирает пункт выдачи. Белый экран с большой фиолетово-розовой кнопкой микрофона.">
+<meta name="description" content="Голосовой поиск, описание, сравнение и выбор товаров для незрячих и слабовидящих. Демонстрационный прототип.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body data-view="home" data-state="idle">
+
+<header class="top">
+  <p class="brand">WB Access</p>
+  <button id="openCart" class="ghost" type="button" hidden>Корзина</button>
+  <button id="openSettings" class="ghost" type="button">Настройки</button>
+</header>
+
+<main>
+  <h1 id="title">Что найти?</h1>
+
+  <section class="stage" aria-label="Голосовой помощник">
+    <button id="speak" class="side" type="button">Озвучить</button>
+    <button id="mic" type="button" aria-label="Микрофон. Нажмите и говорите">
+      <span class="disc" aria-hidden="true">
+        <svg class="i-mic" viewBox="0 0 48 48"><rect x="17" y="5" width="14" height="25" rx="7"/><path d="M10 23a14 14 0 0 0 28 0M24 37v7M16 44h16"/></svg>
+        <span class="wave"></span>
+      </span>
+    </button>
+    <button id="stop" class="side" type="button">Стоп</button>
+    <p id="status">Нажмите на микрофон и говорите</p>
+  </section>
+
+  <section id="results" class="results" aria-label="Найденные товары" hidden></section>
+
+  <section id="talk" class="talk" aria-label="Диалог" hidden>
+    <p id="heard" class="heard"></p>
+    <p id="answer" class="answer"></p>
+  </section>
+
+  <form id="form" autocomplete="off">
+    <label for="query">Или введите запрос текстом</label>
+    <div class="field">
+      <input id="query" type="text" enterkeyhint="search" autocapitalize="sentences">
+      <button type="submit">Найти</button>
+    </div>
+  </form>
+
+  <section class="examples" aria-labelledby="exTitle">
+    <h2 id="exTitle">Можно сказать так</h2>
+    <ul id="examples"></ul>
+  </section>
+</main>
+
+<footer>Демонстрационный прототип, не официальный сервис Wildberries. Товары, цены, рейтинги и пункты выдачи записаны с сайта Wildberries 25 декабря 2026 года и могли измениться. Заказ и оплата проходят на Wildberries.
+  <span class="privacy">Речь распознаёт браузер, для этого он может отправлять запись на сервер Apple или Google.</span></footer>
+
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<div id="metrics" hidden></div>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <form method="dialog">
+    <h2 id="setTitle">Настройки</h2>
+    <div class="row">
+      <label for="rate">Скорость речи: <output id="rateOut" for="rate"></output></label>
+      <input id="rate" type="range" min="0.6" max="2" step="0.1">
+    </div>
+    <div class="row" id="voiceRow" hidden>
+      <label for="voice">Голос</label>
+      <select id="voice"></select>
+    </div>
+    <button id="tryVoice" class="ghost wide" type="button">Прослушать голос</button>
+    <div class="row">
+      <label for="size">Размер текста</label>
+      <select id="size"><option value="1">Обычный</option><option value="1.25">Крупный</option><option value="1.5">Очень крупный</option></select>
+    </div>
+    <label class="check"><input id="contrast" type="checkbox"><span>Высокий контраст</span></label>
+    <label class="check"><input id="handsFree" type="checkbox"><span>Без рук<small>После ответа микрофон включается сам</small></span></label>
+    <label class="check"><input id="cues" type="checkbox"><span>Звуковые сигналы<small>В начале и в конце записи</small></span></label>
+    <label class="check"><input id="viaReader" type="checkbox"><span>Ответы читает VoiceOver или TalkBack<small>Встроенный голос молчит, микрофон включается только нажатием</small></span></label>
+    <button class="primary wide" value="ok">Готово</button>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
